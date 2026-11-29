@@ -1,7 +1,9 @@
 # Claude Account Switcher
 
 <p align="center">
-  <a href="https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.2.0/claude-account-switcher-v1.2.0.zip"><img src="https://img.shields.io/badge/Download-Windows_v1.2.0-2ea44f?style=for-the-badge" alt="Download the zip" height="40"></a>
+  <a href="https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.2.0/claude-account-switcher-v1.2.0.zip"><img src="https://img.shields.io/badge/Download-Windows_v1.2.0-2ea44f?style=for-the-badge" alt="Download the Windows zip" height="40"></a>
+  <br>
+  <a href="https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.2.0/claude-account-switcher-macos-v1.2.0.zip"><img src="https://img.shields.io/badge/Download-macOS_v1.2.0-0071e3?style=for-the-badge" alt="Download the macOS zip" height="40"></a>
 </p>
 
 Latest release: [v1.2.0](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/tag/v1.2.0).
