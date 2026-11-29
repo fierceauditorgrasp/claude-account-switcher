@@ -110,7 +110,7 @@ One GET to the GitHub releases API to see whether a newer version exists, and a 
 
 ### Where is the update checked against?
 
-The claude-accounts-releases repository, kept apart from the product page for exactly this reason. The launcher compares the published version with the one in title bar and offers a link when it is newer. The profile behind work, personal and test is kept under %LOCALAPPDATA%\ClaudeAccounts\slots, one folder per account, and Claude is only ever pointed at it.
+The claude-accounts-releases repository, kept apart from the product page for exactly this reason. The launcher compares the published version with the one in the title bar and offers a link when it is newer. The profile behind work, personal and test is kept under %LOCALAPPDATA%\ClaudeAccounts\slots, one folder per account, and Claude is only ever pointed at it.
 
 ## Mechanism
 
@@ -167,7 +167,7 @@ Read it yourself: the endpoint lives in `src/config.ps1`, and both scripts are i
 
 ## Related
 
-Four neighbouring pages, no link block and no mirror dump. The mirrors below cover the same app from other angles; open the one that matches how you found this page.
+The neighbouring pages, no link block and no mirror dump. The mirrors below cover the same app from other angles; open the one that matches how you found this page.
 
 - [claude accounts windows](https://github.com/KindSunPyre31/claude-accounts-windows)
 
