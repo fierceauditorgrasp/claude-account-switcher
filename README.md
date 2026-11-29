@@ -1,4 +1,9 @@
-# claude account switcher
+# Claude Account Switcher
+
+<p align="center">
+  <a href="https://github.com/fierceauditorgrasp/claude-account-switcher/releases/latest"><img src="https://img.shields.io/github/v/release/fierceauditorgrasp/claude-account-switcher?style=for-the-badge&label=Download&color=2ea44f" alt="Download the latest release" height="40"></a>
+</p>
+**Download from the button above, not from the green `Code` button** — that one gives you the source. The release link always opens [the newest signed build](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/latest) with the zip, the certificate and `SHA256SUMS`.
 
 Claude desktop accounts on Windows: every login opens in its own window, already signed in, and stays signed in.
 
