@@ -1,0 +1,43 @@
+# every script under src, on both shells
+name: parse
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parse-claude-account-switcher
+  cancel-in-progress: true
+
+jobs:
+  parse:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+        shell: [powershell, pwsh]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: parse
+        shell: ${{ matrix.shell }}
+        run: |
+          $bad = @()
+          Get-ChildItem -Path src -Filter *.ps1 -Recurse | ForEach-Object {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { $bad += "$($_.Name): $($errors[0].Message)" }
+          }
+          if ($bad.Count) {
+            $bad | ForEach-Object { Write-Host "::error::$_" }
+            exit 1
+          }
+          Write-Host 'all scripts parsed'
