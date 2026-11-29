@@ -10,7 +10,7 @@ Latest release: [v1.2.0](https://github.com/fierceauditorgrasp/claude-account-sw
 
 Works: **Claude Desktop**, **Claude Code CLI** and the **Claude VS Code extension**.
 
-Claude desktop accounts on Windows: every login opens in its own window, already signed in, and stays signed in.
+Claude desktop accounts on Windows and macOS: every login opens in its own window, already signed in, and stays signed in.
 
 ![Claude Accounts window with work, personal and test profiles in the list](assets/screenshots/1-accounts.png)
 

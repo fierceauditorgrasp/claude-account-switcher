@@ -3,7 +3,7 @@
 set -u
 
 APP_DIR="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-DATA_HOME="$HOME/Library/Application Support/ClaudeAccounts"
+DATA_HOME="${CLAUDE_ACCOUNTS_HOME:-$HOME/Library/Application Support/ClaudeAccounts}"
 SLOT_DIR="$DATA_HOME/slots"
 STATE_FILE="$DATA_HOME/state.tsv"
 LOG_FILE="$APP_DIR/log.txt"
@@ -47,13 +47,15 @@ slot_exists() {
 }
 
 new_id() {
-  base=$(printf '%s' "$1" | tr -c 'a-z0-9' '-' | cut -c1-16)
+  base=$(printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' '-' | cut -c1-16 | sed 's/^-*//; s/-*$//')
+  [ -n "$base" ] || base='account'
   id="$base-$(date +%s | tail -c 5)"
   while slot_exists "$id"; do id="$id-1"; done
   printf '%s' "$id"
 }
 
 claude_running() {
+  command -v pgrep >/dev/null 2>&1 || return 1
   pgrep -qf "$CLAUDE_BIN" 2>/dev/null
 }
 
