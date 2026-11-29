@@ -34,6 +34,10 @@ Small, signed, and checkable before you run it:
 
 **Still blocked after unblocking?** Windows can hold the launcher behind an execution dialog anyway. Start it once and the app unblocks the folder itself, once verification passes.
 
+## On macOS
+
+The same app exists for macOS: [claude-account-switcher-macos-v1.1.0.zip](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.1.0/claude-account-switcher-macos-v1.1.0.zip), macOS 12 or newer, Claude in /Applications. Shell scripts, `Claude Accounts.command` to start, native dialogs instead of a window. No Authenticode there: the launcher checks a SHA-256 list, the build is unnotarised, and the first start needs right-click, Open.
+
 ## How the switching works
 
 An account switcher for Claude Desktop is not a login form. It is a way of keeping several signed-in clients apart on one machine without a second PC and without a browser tab pretending to be one. Three Claude windows, three sign-ins, and no signing out to reach any of them.
