@@ -5,7 +5,7 @@ and its own window, and none of them share a session.
 
 ## Install
 
-1. Download `claude-account-switcher-macos-v1.1.0.zip` from the latest release.
+1. Download `claude-account-switcher-macos-v1.2.0.zip` from the latest release.
 2. Move the unzipped folder somewhere you keep tools, for example `~/Applications/Claude Accounts`.
 3. Double-click `Claude Accounts.command`.
 

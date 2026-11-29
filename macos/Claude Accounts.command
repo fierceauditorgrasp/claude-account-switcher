@@ -6,7 +6,7 @@
 set -u
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="1.1.0"
+VERSION="1.2.0"
 
 bash "$APP_DIR/lib/verify.sh" "$APP_DIR" >/tmp/claude-accounts-verify.txt 2>&1
 if [ $? -ne 0 ]; then

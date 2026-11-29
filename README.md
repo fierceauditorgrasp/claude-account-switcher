@@ -1,10 +1,10 @@
 # Claude Account Switcher
 
 <p align="center">
-  <a href="https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.1.0/claude-account-switcher-v1.1.0.zip"><img src="https://img.shields.io/badge/Download-Windows_v1.1.0-2ea44f?style=for-the-badge" alt="Download the zip" height="40"></a>
+  <a href="https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.2.0/claude-account-switcher-v1.2.0.zip"><img src="https://img.shields.io/badge/Download-Windows_v1.2.0-2ea44f?style=for-the-badge" alt="Download the zip" height="40"></a>
 </p>
 
-Latest release: [v1.1.0](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/tag/v1.1.0).
+Latest release: [v1.2.0](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/tag/v1.2.0).
 
 Claude desktop accounts on Windows: every login opens in its own window, already signed in, and stays signed in.
 
@@ -36,7 +36,13 @@ Small, signed, and checkable before you run it:
 
 ## On macOS
 
-The same app exists for macOS: [claude-account-switcher-macos-v1.1.0.zip](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.1.0/claude-account-switcher-macos-v1.1.0.zip), macOS 12 or newer, Claude in /Applications. Shell scripts, `Claude Accounts.command` to start, native dialogs instead of a window. No Authenticode there: the launcher checks a SHA-256 list, the build is unnotarised, and the first start needs right-click, Open.
+The same app exists for macOS: [claude-account-switcher-macos-v1.2.0.zip](https://github.com/fierceauditorgrasp/claude-account-switcher/releases/download/v1.2.0/claude-account-switcher-macos-v1.2.0.zip), macOS 12 or newer, Claude in /Applications. Shell scripts, `Claude Accounts.command` to start, native dialogs instead of a window. No Authenticode there: the launcher checks a SHA-256 list, the build is unnotarised, and the first start needs right-click, Open.
+
+## Claude Code and the VS Code extension
+
+Both read the single Claude Code login, so the app keeps a copy of it per account and puts the copy you pick back in place. **Use for Claude Code** swaps it under Claude Code's own refresh lock; **Save Code login** stores whichever account `claude` is signed into now. **Open in VS Code** starts the editor in a folder.
+
+Do not run `/logout` first: Claude Code may revoke the refresh token of the account you are leaving. The change applies on the next message; on macOS restart `claude` or reopen the extension tab, because the Keychain is cached for about thirty seconds.
 
 ## How the switching works
 
@@ -109,7 +115,7 @@ Nothing is installed and nothing is edited. The zip carries the project certific
 You do not have to take any of that on trust. After downloading:
 
 ```powershell
-Get-FileHash .\claude-account-switcher-v1.1.0.zip -Algorithm SHA256
+Get-FileHash .\claude-account-switcher-v1.2.0.zip -Algorithm SHA256
 Get-Content .\SHA256SUMS
 Get-AuthenticodeSignature .\src\manager.ps1
 ```

@@ -39,7 +39,7 @@ function Write-BootLog {
 }
 
 try { Add-Type -AssemblyName System.Windows.Forms } catch { }
-foreach ($loadName in @('config.ps1', 'cookies.ps1', 'profiles.ps1', 'sync.ps1', 'persist.ps1', 'slots.ps1', 'update.ps1')) {
+foreach ($loadName in @('config.ps1', 'cookies.ps1', 'profiles.ps1', 'sync.ps1', 'persist.ps1', 'slots.ps1', 'code.ps1', 'update.ps1')) {
   try {
     . (Join-Path $PSScriptRoot $loadName)
   } catch {
@@ -164,7 +164,8 @@ $list.Size = New-Object System.Drawing.Size(766, 360)
 [void]$list.Columns.Add('Account', 240)
 [void]$list.Columns.Add('Added', 120)
 [void]$list.Columns.Add('Synced', 120)
-[void]$list.Columns.Add('Profile', 280)
+[void]$list.Columns.Add('Profile', 240)
+[void]$list.Columns.Add('Claude Code', 130)
 $form.Controls.Add($list)
 
 $buttons = New-Object System.Windows.Forms.FlowLayoutPanel
@@ -188,11 +189,17 @@ $openButton = New-Button 'Open' 100
 $addButton = New-Button 'Add current account' 165
 $removeButton = New-Button 'Remove' 95
 $refreshButton = New-Button 'Refresh' 95
+$useCodeButton = New-Button 'Use for Claude Code' 175
+$saveCodeButton = New-Button 'Save Code login' 150
+$vsCodeButton = New-Button 'Open in VS Code' 140
 $dashButton = New-Button 'Open dashboard' 135
 [void]$buttons.Controls.Add($openButton)
 [void]$buttons.Controls.Add($addButton)
 [void]$buttons.Controls.Add($removeButton)
 [void]$buttons.Controls.Add($refreshButton)
+[void]$buttons.Controls.Add($useCodeButton)
+[void]$buttons.Controls.Add($saveCodeButton)
+[void]$buttons.Controls.Add($vsCodeButton)
 [void]$buttons.Controls.Add($dashButton)
 
 $status = New-Object System.Windows.Forms.Label
@@ -240,6 +247,7 @@ function Refresh-List {
       [void]$item.SubItems.Add($(if ($slot.AddedAt) { ([datetime]$slot.AddedAt).ToLocalTime().ToString('yyyy-MM-dd HH:mm') } else { '' }))
       [void]$item.SubItems.Add($synced)
       [void]$item.SubItems.Add($slot.Id)
+      [void]$item.SubItems.Add((Get-CodeStatusText -SlotId $slot.Id))
       $item.Tag = $slot.Id
       [void]$list.Items.Add($item)
     }
@@ -272,6 +280,37 @@ $addButton.Add_Click({
     $slot = Import-FromLiveProfile
     if ($slot) { Refresh-List }
     $status.Text = 'Current account added'
+  } catch { Show-Error $_.Exception.Message }
+})
+
+$useCodeButton.Add_Click({
+  $id = Get-SelectedId
+  if (-not $id) { Show-Error 'Pick an account first.'; return }
+  try {
+    $outcome = Use-CodeLogin -SlotId $id
+    Refresh-List
+    if ($outcome -eq 'already') {
+      $status.Text = 'That account already holds the Claude Code login'
+    } else {
+      $status.Text = 'Claude Code now uses this account. Restart claude or reopen the VS Code tab.'
+    }
+  } catch { Show-Error $_.Exception.Message }
+})
+
+$saveCodeButton.Add_Click({
+  $id = Get-SelectedId
+  if (-not $id) { Show-Error 'Pick an account first.'; return }
+  try {
+    $identity = Save-CodeLogin -SlotId $id
+    Refresh-List
+    $status.Text = 'Claude Code login of ' + $identity.Email + ' saved to this account'
+  } catch { Show-Error $_.Exception.Message }
+})
+
+$vsCodeButton.Add_Click({
+  try {
+    $folder = [System.Environment]::GetFolderPath('MyDocuments')
+    if (-not (Start-VSCode -Path $folder)) { Show-Error 'VS Code was not found in the usual places.' }
   } catch { Show-Error $_.Exception.Message }
 })
 
@@ -466,8 +505,8 @@ $form.Add_FormClosed({
 # SIG # Begin signature block
 # MIId6wYJKoZIhvcNAQcCoIId3DCCHdgCAQExDzANBglghkgBZQMEAgEFADB5Bgor
 # BgEEAYI3AgEEoGswaTA0BgorBgEEAYI3AgEeMCYCAwEAAAQQH8w7YFlLCE63JNLG
-# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCAqhrtOxTZffmP8
-# QBvGMeNqPEghSSp6k2s9p+rrPzV/w6CCF5AwggRSMIICuqADAgECAhAQIHK8NpRC
+# KX7zUQIBAAIBAAIBAAIBAAIBADAxMA0GCWCGSAFlAwQCAQUABCCAdSA2c3V71MaZ
+# yAVJ76tElpQFn/u2ECkuUaJRkd4LP6CCF5AwggRSMIICuqADAgECAhAQIHK8NpRC
 # qU38grcQ2llhMA0GCSqGSIb3DQEBCwUAMEExCzAJBgNVBAYTAlVTMRgwFgYDVQQK
 # DA9DbGF1ZGUgQWNjb3VudHMxGDAWBgNVBAMMD0NsYXVkZSBBY2NvdW50czAeFw0y
 # NjExMTUxMTUyMjBaFw0yOTExMTUxMjAyMTlaMEExCzAJBgNVBAYTAlVTMRgwFgYD
@@ -597,31 +636,31 @@ $form.Add_FormClosed({
 # D0NsYXVkZSBBY2NvdW50czEYMBYGA1UEAwwPQ2xhdWRlIEFjY291bnRzAhAQIHK8
 # NpRCqU38grcQ2llhMA0GCWCGSAFlAwQCAQUAoIGEMBgGCisGAQQBgjcCAQwxCjAI
 # oAKAAKECgAAwGQYJKoZIhvcNAQkDMQwGCisGAQQBgjcCAQQwHAYKKwYBBAGCNwIB
-# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEICyTmqKUFzq8Vva8RIpC
-# RODL8F21x8PvbXyek/GFIm48MA0GCSqGSIb3DQEBAQUABIIBgJ5AXhrWxn2ZDIBJ
-# l+kX5AceANr1g0ZXJRWYe+wQGDoFasdfySYqD3uIXUF2/JGhfiOeUGSJYMw3WZPk
-# OBlslSCoUjzLPaysSJE7sNaeZBMllCzIkoV+MYxwC8clwKUhxuT5yrEWAfmzAToU
-# sJNPOTlvCbEqCqN57PsN7zYsxWS9X45FeU0nzhVEveaMnM0ZV7qdmx/QMZr3ia7a
-# 1KH/XPTKXvpspazepcIMlDs0NjnpQZDp/MDBevQAdQYcTzFHhL5EdxzCHa/yCoVk
-# vL2823gfgzpoJVP8PDtEMolLvWxG9SZbFGsHkr8bvegWD8gxcUbAD5PaN9HtesKD
-# LYSXeeRwCIIQym8tl37AmsZuRivV4ZtkeNVU09Wi2HZX0uiwR9jkSzaNlvyyC4ME
-# UXNr0kQwR64W1liwyL2NQ40R86SEOOfjudFmVnDatLKPcU/ao6JS6FS4sCVQws0A
-# icqZeSUdjNusYShM7Ra6REwwCZOBZO7faSIyzqy0i2Gr8zNSz6GCAyYwggMiBgkq
+# CzEOMAwGCisGAQQBgjcCARUwLwYJKoZIhvcNAQkEMSIEIINQkjIQJ2RX70KtpAQi
+# VRLAt9TWh2jP2wSSRUqPsXFRMA0GCSqGSIb3DQEBAQUABIIBgMkhHq8JiyBWI2Ht
+# bDpfWAXZyjJDHhIVciETIWHEO7kTTH5VHwUgW077bMLEO0iX+K5f9GU1aXEcNDwg
+# o5DI//1MsZSs6jLMx99AOTzwiOm/mppoQCiCCcljwjmou8VcCBJwXoXnARSly975
+# UdYNn3ICd2YYYOdDY3BqRE0fSF+CP+IxRwoEzKrygnAJOjjy0F8Hg+tFfnEgKOv5
+# 9gxi5I5IrpMZR80cbiZLNjfWI7pqK7suakuVYKK3ROeIUyTxtOM4iOIbkfxiV4Jj
+# axh4FQNvUPk/ZXTeJUZBu4i9JKf31uTQ1YD1pVJHG63T4QsSj93R6qi/qvq26cPM
+# /gqRj2UPTN7eOdcSD4DEOlJwk4yuEoixO/64A+7TK/KRxR90/FWvqj0ol/kGgJDj
+# U0E7horT7cs8EqJ6hFBTG4FVmA2/Ghl7QxGhrYGY8Wru/JY9z/zzlsF+QxBQhqIp
+# UifujgSyE4rhVxziBYMXfR9s+WvOz7b+crhPW9OwGcGYEwHXFqGCAyYwggMiBgkq
 # hkiG9w0BCQYxggMTMIIDDwIBATB9MGkxCzAJBgNVBAYTAlVTMRcwFQYDVQQKEw5E
 # aWdpQ2VydCwgSW5jLjFBMD8GA1UEAxM4RGlnaUNlcnQgVHJ1c3RlZCBHNCBUaW1l
 # U3RhbXBpbmcgUlNBNDA5NiBTSEEyNTYgMjAyNSBDQTECEAhP3DNPfkVO28MPj/mS
 # GDUwDQYJYIZIAWUDBAIBBQCgaTAYBgkqhkiG9w0BCQMxCwYJKoZIhvcNAQcBMBwG
-# CSqGSIb3DQEJBTEPFw0yNjExMjkxNDI0NDRaMC8GCSqGSIb3DQEJBDEiBCC4p17Y
-# 4q1PNdpH5ozkh+dPUqwvq7gES89rO+M4TcVyWzANBgkqhkiG9w0BAQEFAASCAgC1
-# NNc8b19VltVEhJhFh/8mlXvGr2ur0KPKIdfQaKwG9QWd/eBetlyWHr4pUQJv3Qut
-# D3kiHVxgHx5NhlxqHEUpebkZqrdlCvrdvKEEQPJoGbDSnrhHtf+8SzUuOjUkFOUj
-# QfyfVCK7S5XwQFkgHWXOclMuqd4MUuzrvuMSeuu+hFZw594sdszSQUxw8bd6c2hi
-# ddLETk/9+AGIHDQidTkOWOYfzkDsf+qc9STMA+RlPeI1Rzd1hYSiqbnHB5SUgWqA
-# 6S4dfUZ21/1RFKUKNMCzK1u1qxl+apK71yd1Zd5vwO9cBKCJXCdzi7pgJi5Wa76x
-# nysxnkt2lYN3Qp4HJXY/oWPQ4eNnHMrH/NHAONDAWghq+HoNzT67qmMBJ1/IQfkd
-# 7umc/voK/Y74lZkDzK6/Hyu+T3rHu+9uF6LlGlHpnq1/6j64cOggdrZvdYF596K0
-# YOocSKQdvO77TznQsGpFmEu0SxLL6KFmA7Mx4+3HJYo/OchJrmVNrmZna1ykpVDI
-# g0uq+RHdxM4iWsc60COOplrd1gh8qV3/sHepZ+zm+XQGZZldH4wk82ffWg/FQfYr
-# nzvo8RRM8Xy5quuMbevxmIDix/fpeQOYUdDhtHkVtGkRvBqSQtiUn0l/hNs//tfA
-# wsETEMJfyne/e3a2mfBDRgpWjvxypbiOhfgpMlYJQA==
+# CSqGSIb3DQEJBTEPFw0yNjExMjkxNjA0MThaMC8GCSqGSIb3DQEJBDEiBCBvIrzZ
+# tIdOvrekU0N7WiIN5d+zoDj3Iu6Y04cJpLJtbzANBgkqhkiG9w0BAQEFAASCAgCa
+# +H2eWTdNa6C/fOqcdQK+JpoFEBUc72Xyj7h305Rhk/jDHIainiNNADdQ27ZtCTeQ
+# 1xxFuiL8mN0tZDjt/d9YtbIIYx2OPncXNqs+DPSxFVbndRuAdRLfMCL21Uw5WGmr
+# w9ItVT87J1qFPhB+2CcYAHVUMqqZkT2mapKIPnFR10LZ4E15ikEjH/QFG3YNjF+X
+# 7dEbi3QG+jbTQ+L4G/Hbuw324sTrSY2kXG64SXaXijrwQUXaJ72zHgMXdujO68A6
+# qK5KZFXOLqJxGAMtA6cMw9FBHzDViqnvzRaFbyGnU0xVp4qF+ujbexya/X1Bp6aL
+# h1WRKl+NKY+SyaY65YNagsX2vQwSyYD3J2VHioOPaM6wZHFyGevn38YXRdAWSoC/
+# UHJr9FWZbpBDn1LMmqzzBbq7RHrBosoZHNMqrkmknCyY5LetgzBVXhq8b/wIWwcK
+# ccJssejFe4bjTjfiZOfiVn6TmQHBZtSYfUyWtmuz2PNstnyItBhFUwzyDhXccVf/
+# 1ed27R8Qn0vEAOcawVuUr7z/Qm3PbnmjloDA732wgZTwZ+nuJtNsXSj/FEAxO1Wi
+# q3bPoqcbmiWuPTK65RyZYrsQl+MPCygh4SM//d6bH8Y8FCHJpbDOGZlnoE2gFFaG
+# UQMuF3ZruOuCStpRMWgRcJ2Sa61RU//7SGCbqlFh7g==
 # SIG # End signature block

@@ -8,6 +8,7 @@ APP_DIR="$1"
 VERSION="$2"
 . "$APP_DIR/lib/common.sh" "$APP_DIR"
 . "$APP_DIR/lib/slots.sh"
+. "$APP_DIR/lib/code.sh"
 
 TMP="$DATA_HOME/picker.txt"
 TEXT="$DATA_HOME/picker-text.txt"
@@ -21,7 +22,7 @@ quit_dialog() {
 # whole thing into the script.
 build_picker() {
   list_slots >"$TMP"
-  awk -F'\t' '{ printf "%s (added %s)\n", $2, $3 }' "$TMP" >"$TEXT"
+  awk -F'\t' '{ printf "%s (added %s) - %s\n", $2, $3, (code_status $1) }' "$TMP" >"$TEXT"
   [ -s "$TEXT" ]
 }
 
@@ -76,10 +77,23 @@ main() {
     [ -n "$id" ] || continue
 
     export CA_LABEL="$label"
-    action=$(osascript -e 'button returned of (display dialog (system attribute "CA_LABEL") & return & "Opening starts a separate Claude window." buttons {"Remove", "Cancel", "Open"} default button "Open" with title "Claude Accounts " & (system attribute "CA_VER"))' 2>/dev/null) || continue
+    action=$(osascript -e 'button returned of (display dialog (system attribute "CA_LABEL") & return & "Opening starts a separate Claude window. The Code buttons change which account Claude Code and the VS Code extension use, not the desktop app." buttons {"Remove", "Cancel", "Claude Code", "Open"} default button "Open" with title "Claude Accounts " & (system attribute "CA_VER"))' 2>/dev/null) || continue
     case "$action" in
       "Open")
         if ! message=$(open_slot "$id"); then alert "$message"; fi
+        ;;
+      "Claude Code")
+        pick=$(osascript -e 'button returned of (display dialog "Claude Code buttons for \"'"$label"'\"" buttons {"Cancel", "Save current login", "Use for Claude Code"} default button "Use for Claude Code")' 2>/dev/null)
+        case "$pick" in
+          "Save current login")
+            if out=$(code_save "$id"); then alert "Saved the Code login of $out to this account."; else alert "$out"; fi
+            ;;
+          "Use for Claude Code")
+            if out=$(code_use "$id"); then
+              [ "$out" = "already" ] && alert "That account already holds the Code login." || alert "Claude Code now uses this account. Restart claude or reopen the VS Code tab."
+            else alert "$out"; fi
+            ;;
+        esac
         ;;
       "Remove")
         answer=$(osascript -e 'button returned of (display dialog "Remove \"'"$label"'\" and its saved profile?" buttons {"Cancel", "Remove"} default button "Remove" with icon caution)' 2>/dev/null)

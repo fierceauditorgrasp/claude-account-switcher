@@ -1,9 +1,10 @@
 # SHA-256 of every script in this folder. Checked by lib/verify.sh before
 # the app starts; nothing may run that is not listed here.
-68929ef06f8d486077019189d93ea833065e8b9367cdbb4f3513bbb3c5a8ab64  Claude Accounts.command
+1d0c34bf5b8ca19eba7d61994394128e5a679f042a33640d68ca6a1f616eece9  Claude Accounts.command
 76edeb2a584ac25996810ffaca22059644808af16239cf90197fa51cfe8ec155  Uninstall.command
+6886bdf6850ea8c3a66e04bb9027ed87dc75f6c7bb5acd0d9c956683f3e2f29f  lib/code.sh
 2a65364617ba885bd28d7224cfa3b7a7ebbc5956d3eedc904054bb9291f4ec4a  lib/common.sh
-cbb111146a5695fd249c9cf4dffa21873ceb5d2137e88bd32e4cda7db0e7ffdf  lib/manager.sh
+1a336bad0e367758a064e3184380ffa7ebc400195381382c26a257de40cf3dc1  lib/manager.sh
 cb77cbd378f81d4f802fc759d72cb0307e60febff072b6b727bcd145df909cd7  lib/slots.sh
 cbca6dfeca54e054b713096e1ffb93ed4a71bc6766ec4b4e3b0e110db81bc20a  lib/update.sh
 c1fc97a9304853936884331884addaa68e8c7852324542a2e08694569b1a5b29  lib/verify.sh
