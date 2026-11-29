@@ -1,34 +1,42 @@
-# Reference page
+# Where things live
 
-This repository is the canonical copy. Every other repository in the set is a
-mirror of this one: same signed scripts, same certificate, same update channel,
-different documentation angle.
+Everything is a plain file in two places: the folder you extracted, and one folder per account under `%LOCALAPPDATA%\ClaudeAccounts`.
 
-- variant id: `r1`
-- cluster: `c1`
-- flavour: A1 (canonical)
-- certificate: `code-signing.cer`, pinned by thumbprint in `SIGNATURES.txt`
+## In the app folder
 
-## The release contract
+| Path | What it is |
+|---|---|
+| `Claude Accounts.cmd` | the launcher; it verifies the scripts, then starts the app |
+| `src\verify.ps1` | the verification step on its own, usable by hand |
+| `src\manager.ps1` | the window and the account list |
+| `src\slots.ps1`, `src\profiles.ps1` | profile folders, opening and closing |
+| `src\cookies.ps1` | reading the session the running client produced |
+| `src\sync.ps1`, `src\persist.ps1` | optional sync and the login helper |
+| `src\update.ps1` | the update check |
+| `src\uninstall.ps1` | removal and cleanup |
+| `SIGNATURES.txt` | every script with its signer thumbprint and its SHA-256 |
+| `code-signing.cer` | the certificate the scripts are signed with |
+| `state.json`, `log.txt` | created on first start, next to the app |
 
-1. `src\*.ps1` are Authenticode-signed and timestamped; `SIGNATURES.txt` lists
-   each file with its signer thumbprint and its SHA-256.
-2. The launcher verifies the whole set against the pinned thumbprint before it
-   starts, and refuses to run `AllSigned` when a file is missing, changed or
-   signed by another certificate.
-3. `SHA256SUMS` carries the digest of the published zip.
-4. The zip is a portable folder. There is no installer, no service and no
-   registry write.
+The repository carries exactly the scripts the zip ships, so you can read them here before downloading anything.
 
-## Documentation rules
+## In the profiles folder
 
-- the README stays between 700 and 1100 words;
-- the H1 is the query this repository answers;
-- the FAQ answers are the questions users actually type;
-- comparisons name two alternatives and one factual difference each;
-- trust claims are limited to signed, timestamped, portable, offline.
+`%LOCALAPPDATA%\ClaudeAccounts\slots\<id>\` is one Claude profile: cookies, local storage, history. The `<id>` is what the Profile column shows.
 
-Mirrors exist for search coverage. Anything that changes how the app runs lands
-here first.
+- Copying a profile to the same path on another PC moves that account with its session.
+- Deleting a profile removes the account from the list and nothing else.
+- `log.txt` never contains a password or a token.
 
-_Last documentation pass: 2026._
+## Verifying by hand
+
+```powershell
+Get-Content .\SIGNATURES.txt
+Get-AuthenticodeSignature .\src\manager.ps1
+```
+
+Every file in `SIGNATURES.txt` must carry a valid signature from the thumbprint listed there, and the file list must match the folder exactly. The launcher does the same check before it starts and stops on a mismatch.
+
+The certificate is self-signed, so the thumbprint is pinned instead of being introduced by an authority. Download the zip, its `SHA256SUMS` and the certificate from [the releases page](https://github.com/fierceauditorgrasp/claude-account-switcher/releases).
+
+_2026._

@@ -21,8 +21,8 @@ Small, signed, and checkable before you run it:
 
 - the launcher stops with an error if any script fails the certificate check,
 - no installer, no admin rights, no registry writes, no services,
-- the complete PowerShell source is in `src/`, a few hundred lines you can read in one sitting,
-- every download is listed in `SHA256SUMS` and signed by the `code-signing.cer` certificate; check them yourself if you like (`Get-FileHash`, then compare).
+- the whole PowerShell source is in this repository under `src/`, signed, and identical to the copy in the zip,
+- every download is listed in `SHA256SUMS`; hash the zip against it, or rely on the launcher, which refuses to start on any mismatch.
 
 ## Install in three steps
 
@@ -84,7 +84,7 @@ Only while the copied cookies are still valid. The folder holds a signed-in sess
 
 ### Is the source signed, and does it matter?
 
-Every script is signed and the launcher refuses to start when one fails verification against the pinned certificate, then runs PowerShell with AllSigned. The source is about three hundred lines of plain PowerShell in src, no binaries, no minified bundles, nothing obfuscated. Where this applies, the setup is an ordinary Store install or a direct download, with nothing patched in place.
+Every script is signed and the launcher refuses to start when one fails verification against the pinned certificate, then runs PowerShell with AllSigned. The scripts are in this repository, plain PowerShell in eleven files, with no binaries, no minified bundles and nothing obfuscated. Where this applies, the setup is an ordinary Store install or a direct download, with nothing patched in place.
 
 ### Does it need admin rights or write to the registry?
 
